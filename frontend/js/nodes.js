@@ -58,9 +58,9 @@ class GraphNode {
             const pos = port.getPosition(this);
             ctx.beginPath();
             ctx.arc(pos.x, pos.y, 6, 0, Math.PI * 2);
-            ctx.fillStyle = port.direction === 'in' ? '#5a5a4a' : '#3a3a2a';
+            ctx.fillStyle = port.direction === 'in' ? '#8b7aff' : '#5ef5c0';
             ctx.fill();
-            ctx.strokeStyle = '#1a1a1a';
+            ctx.strokeStyle = 'rgba(255,255,255,0.2)';
             ctx.lineWidth = 1.5;
             ctx.stroke();
         }
@@ -75,11 +75,10 @@ class AudioBubbleNode extends GraphNode {
         this.audioBlob = audioBlob;
         this.duration = duration;
         this.label = duration.toFixed(1) + 's';
-        this.waveform = null; // will be set after analysis
+        this.waveform = null;
         this.ports = [
             new Port('out', 'out', 0),
         ];
-        // shift port to center vertically
         this.ports[0].getPosition = (node) => ({
             x: node.x + node.width,
             y: node.y + node.height / 2,
@@ -95,7 +94,6 @@ class AudioBubbleNode extends GraphNode {
             const decoded = await audioCtx.decodeAudioData(arrayBuf);
             const data = decoded.getChannelData(0);
 
-            // downsample to ~40 points for the mini waveform
             const points = 40;
             const step = Math.floor(data.length / points);
             this.waveform = [];
@@ -108,13 +106,11 @@ class AudioBubbleNode extends GraphNode {
             }
             audioCtx.close();
         } catch (e) {
-            // fallback: random waveform for visual
             this.waveform = Array.from({ length: 40 }, () => Math.random() * 0.5);
         }
     }
 
     hitTest(mx, my) {
-        // circular hit test
         const cx = this.x + this.width / 2;
         const cy = this.y + this.height / 2;
         const r = this.width / 2;
@@ -128,18 +124,26 @@ class AudioBubbleNode extends GraphNode {
         const cy = this.y + this.height / 2;
         const r = this.width / 2;
 
+        // glow
+        if (selected) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r + 4, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(232, 93, 117, 0.15)';
+            ctx.fill();
+        }
+
         // shadow
         ctx.beginPath();
-        ctx.arc(cx + 2, cy + 2, r, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(0,0,0,0.06)';
+        ctx.arc(cx + 1, cy + 2, r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
         ctx.fill();
 
         // circle body
         ctx.beginPath();
         ctx.arc(cx, cy, r, 0, Math.PI * 2);
-        ctx.fillStyle = selected ? '#ede7db' : '#f0ebe2';
+        ctx.fillStyle = selected ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.06)';
         ctx.fill();
-        ctx.strokeStyle = selected ? '#c4450a' : '#2a2a2a';
+        ctx.strokeStyle = selected ? '#e85d75' : 'rgba(255,255,255,0.15)';
         ctx.lineWidth = selected ? 2 : 1.5;
         ctx.stroke();
 
@@ -155,7 +159,7 @@ class AudioBubbleNode extends GraphNode {
             const startX = this.x + 8;
             const midY = cy;
 
-            ctx.strokeStyle = '#2a2a2a';
+            ctx.strokeStyle = '#5ef5c0';
             ctx.lineWidth = 1.2;
             ctx.beginPath();
             for (let i = 0; i < this.waveform.length; i++) {
@@ -170,7 +174,7 @@ class AudioBubbleNode extends GraphNode {
             ctx.stroke();
 
             // mirror
-            ctx.strokeStyle = '#2a2a2a66';
+            ctx.strokeStyle = 'rgba(94, 245, 192, 0.3)';
             ctx.beginPath();
             for (let i = 0; i < this.waveform.length; i++) {
                 const px = startX + (i / this.waveform.length) * ww;
@@ -187,8 +191,8 @@ class AudioBubbleNode extends GraphNode {
         }
 
         // duration label below
-        ctx.font = '13px "Caveat", cursive';
-        ctx.fillStyle = '#4a4a4a';
+        ctx.font = '12px "JetBrains Mono", monospace';
+        ctx.fillStyle = 'rgba(255,255,255,0.4)';
         ctx.textAlign = 'center';
         ctx.fillText(this.label, cx, this.y + this.height + 16);
 
@@ -206,7 +210,6 @@ class EffectNode extends GraphNode {
             new Port('in', 'in', 0),
             new Port('out', 'out', 0),
         ];
-        // center ports vertically
         this.ports[0].getPosition = (node) => ({
             x: node.x,
             y: node.y + node.height / 2,
@@ -220,22 +223,29 @@ class EffectNode extends GraphNode {
     render(ctx, selected) {
         const { x, y, width, height } = this;
 
+        // glow
+        if (selected) {
+            this._drawRoundRect(ctx, x - 3, y - 3, width + 6, height + 6, 12);
+            ctx.fillStyle = 'rgba(232, 93, 117, 0.1)';
+            ctx.fill();
+        }
+
         // shadow
-        ctx.fillStyle = 'rgba(0,0,0,0.05)';
-        this._drawRoundRect(ctx, x + 2, y + 2, width, height, 3);
+        this._drawRoundRect(ctx, x + 1, y + 2, width, height, 8);
+        ctx.fillStyle = 'rgba(0,0,0,0.25)';
         ctx.fill();
 
         // body
-        this._drawRoundRect(ctx, x, y, width, height, 3);
-        ctx.fillStyle = selected ? '#ede7db' : '#f0ebe2';
+        this._drawRoundRect(ctx, x, y, width, height, 8);
+        ctx.fillStyle = selected ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.06)';
         ctx.fill();
-        ctx.strokeStyle = selected ? '#c4450a' : '#2a2a2a';
-        ctx.lineWidth = selected ? 2 : 1.5;
+        ctx.strokeStyle = selected ? '#e85d75' : 'rgba(255,255,255,0.12)';
+        ctx.lineWidth = selected ? 1.5 : 1;
         ctx.stroke();
 
         // label
-        ctx.font = '15px "Caveat", cursive';
-        ctx.fillStyle = '#1a1a1a';
+        ctx.font = '13px "Inter", sans-serif';
+        ctx.fillStyle = 'rgba(255,255,255,0.7)';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(this.effectName, x + width / 2, y + height / 2);
@@ -264,7 +274,7 @@ class OutputNode extends GraphNode {
     constructor(x, y) {
         super('output', 'play', x, y, 70, 70);
         this.playing = false;
-        this.onPlay = null; // callback set by app.js
+        this.onPlay = null;
         this.ports = [
             new Port('in', 'in', 0),
         ];
@@ -275,27 +285,37 @@ class OutputNode extends GraphNode {
     }
 
     hitTest(mx, my) {
-        // triangular-ish play button, but use bounding box for simplicity
-        return mx >= this.x && mx <= this.x + this.width &&
-               my >= this.y && my <= this.y + this.height;
+        const cx = this.x + this.width / 2;
+        const cy = this.y + this.height / 2;
+        const r = this.width / 2;
+        return (mx - cx) ** 2 + (my - cy) ** 2 <= r * r;
     }
 
     render(ctx, selected) {
         const cx = this.x + this.width / 2;
         const cy = this.y + this.height / 2;
+        const r = this.width / 2;
+
+        // playing glow
+        if (this.playing) {
+            ctx.beginPath();
+            ctx.arc(cx, cy, r + 8, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(232, 93, 117, 0.2)';
+            ctx.fill();
+        }
 
         // shadow
-        ctx.fillStyle = 'rgba(0,0,0,0.05)';
         ctx.beginPath();
-        ctx.arc(cx + 2, cy + 2, this.width / 2, 0, Math.PI * 2);
+        ctx.arc(cx + 1, cy + 2, r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0,0,0,0.3)';
         ctx.fill();
 
         // circle
         ctx.beginPath();
-        ctx.arc(cx, cy, this.width / 2, 0, Math.PI * 2);
-        ctx.fillStyle = this.playing ? '#c4450a' : (selected ? '#ede7db' : '#f0ebe2');
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = this.playing ? '#e85d75' : (selected ? 'rgba(255,255,255,0.1)' : 'rgba(255,255,255,0.06)');
         ctx.fill();
-        ctx.strokeStyle = selected ? '#c4450a' : '#2a2a2a';
+        ctx.strokeStyle = selected ? '#e85d75' : 'rgba(255,255,255,0.15)';
         ctx.lineWidth = selected ? 2 : 1.5;
         ctx.stroke();
 
@@ -306,12 +326,12 @@ class OutputNode extends GraphNode {
         ctx.lineTo(cx - triSize * 0.4, cy + triSize * 0.5);
         ctx.lineTo(cx + triSize * 0.6, cy);
         ctx.closePath();
-        ctx.fillStyle = this.playing ? '#fff' : '#1a1a1a';
+        ctx.fillStyle = this.playing ? '#fff' : 'rgba(255,255,255,0.7)';
         ctx.fill();
 
         // label
-        ctx.font = '13px "Caveat", cursive';
-        ctx.fillStyle = '#4a4a4a';
+        ctx.font = '12px "JetBrains Mono", monospace';
+        ctx.fillStyle = 'rgba(255,255,255,0.4)';
         ctx.textAlign = 'center';
         ctx.fillText('play', cx, this.y + this.height + 16);
 

@@ -271,9 +271,8 @@ class NodeGraph {
         const w = this.canvas.width / devicePixelRatio;
         const h = this.canvas.height / devicePixelRatio;
 
-        // clear
-        ctx.fillStyle = '#f5f0e8';
-        ctx.fillRect(0, 0, w, h);
+        // clear — transparent so CSS gradient shows through
+        ctx.clearRect(0, 0, w, h);
 
         // draw subtle grid dots
         this._drawGrid(ctx, w, h);
@@ -299,19 +298,19 @@ class NodeGraph {
             const pos = this.hoverPort.port.getPosition(this.hoverPort.node);
             ctx.beginPath();
             ctx.arc(pos.x, pos.y, this.PORT_RADIUS + 3, 0, Math.PI * 2);
-            ctx.strokeStyle = '#c4450a';
+            ctx.strokeStyle = '#e85d75';
             ctx.lineWidth = 1.5;
             ctx.stroke();
         }
     }
 
     _drawGrid(ctx, w, h) {
-        ctx.fillStyle = '#d5d0c4';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.03)';
         const spacing = 30;
         for (let x = spacing; x < w; x += spacing) {
             for (let y = spacing; y < h; y += spacing) {
                 ctx.beginPath();
-                ctx.arc(x, y, 0.8, 0, Math.PI * 2);
+                ctx.arc(x, y, 0.7, 0, Math.PI * 2);
                 ctx.fill();
             }
         }
@@ -325,7 +324,7 @@ class NodeGraph {
 
     _drawWire(ctx, x1, y1, x2, y2, preview) {
         ctx.beginPath();
-        ctx.strokeStyle = preview ? '#c4450a88' : '#2a2a2a';
+        ctx.strokeStyle = preview ? '#e85d7588' : 'rgba(255, 255, 255, 0.35)';
         ctx.lineWidth = preview ? 1.5 : 2;
 
         // bezier curve for that smooth cable look
@@ -352,7 +351,7 @@ class NodeGraph {
     _drawArrow(ctx, x, y, angle) {
         // small subtle arrow
         const size = 6;
-        ctx.fillStyle = '#2a2a2a';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
         ctx.beginPath();
         ctx.moveTo(x, y);
         ctx.lineTo(x - size, y - size * 0.5);

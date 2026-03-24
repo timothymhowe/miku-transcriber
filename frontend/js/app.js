@@ -122,34 +122,64 @@
             : 'playing raw audio...';
 
         outputNode.playing = true;
+        let statusInterval = null;
 
         try {
             if (effectNames.length > 0) {
-                // upload and process through backend
-                const formData = new FormData();
-                formData.append('file', audioBubble.audioBlob, 'recording.webm');
+                // animated status dots
+                let dots = 0;
+                const steps = [
+                    `uploading audio`,
+                    `transcribing speech with whisper`,
+                    `analyzing syllables + pitch`,
+                    `synthesizing through ${effectNames.join(' → ')}`,
+                ];
+                let stepIdx = 0;
+                statusInterval = setInterval(() => {
+                    dots = (dots + 1) % 4;
+                    statusText.textContent = steps[stepIdx] + '.'.repeat(dots + 1);
+                }, 400);
 
+                // upload
+                const formData = new FormData();
+                formData.append('file', audioBubble.audioBlob, 'recording.wav');
                 const uploadResp = await fetch('/api/upload', { method: 'POST', body: formData });
                 const { audio_id } = await uploadResp.json();
+                stepIdx = 1;
 
+                // process
+                stepIdx = 2;
+                setTimeout(() => { stepIdx = 3; }, 1500);
                 const processResp = await fetch('/api/process', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ audio_id, effects: effectNames }),
                 });
 
+                clearInterval(statusInterval);
+                statusInterval = null;
+
+                if (!processResp.ok) {
+                    const err = await processResp.json();
+                    statusText.textContent = `error: ${err.detail || 'processing failed'}`;
+                    outputNode.playing = false;
+                    return;
+                }
+
+                statusText.textContent = 'playing...';
                 const processedBlob = await processResp.blob();
                 await player.playBlob(processedBlob);
             } else {
-                // play raw audio directly
+                statusText.textContent = 'playing raw audio...';
                 await player.playBlob(audioBubble.audioBlob);
             }
         } catch (err) {
-            statusText.textContent = 'playback error: ' + err.message;
+            statusText.textContent = 'error: ' + err.message;
         }
 
+        if (statusInterval) clearInterval(statusInterval);
         outputNode.playing = false;
-        statusText.textContent = 'done.';
+        statusText.textContent = 'done. record more or reconnect nodes.';
     }
 
     // --- clear ---

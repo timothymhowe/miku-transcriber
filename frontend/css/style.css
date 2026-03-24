@@ -1,21 +1,27 @@
-/* untitled unmastered. */
+/* miku-transcriber — modern gradient + noise */
 
 :root {
-    --bg: #f5f0e8;
-    --bg-dark: #ebe5d9;
-    --ink: #1a1a1a;
-    --ink-light: #4a4a4a;
-    --ink-faint: #8a8a7a;
-    --accent: #c4450a;
-    --accent-dim: #a03808;
-    --port-in: #5a5a4a;
-    --port-out: #3a3a2a;
-    --node-bg: #f0ebe2;
-    --node-border: #2a2a2a;
-    --connection: #2a2a2a;
-    --font-typewriter: 'Special Elite', 'Courier Prime', monospace;
-    --font-handwritten: 'Caveat', cursive;
+    --bg-1: #1a1025;
+    --bg-2: #0f2027;
+    --bg-3: #1e0a2e;
+    --ink: #e8e4ef;
+    --ink-light: #b8b0c8;
+    --ink-faint: #6a6080;
+    --accent: #e85d75;
+    --accent-glow: #e85d7544;
+    --port-in: #8b7aff;
+    --port-out: #5ef5c0;
+    --node-bg: rgba(255, 255, 255, 0.06);
+    --node-bg-hover: rgba(255, 255, 255, 0.1);
+    --node-border: rgba(255, 255, 255, 0.15);
+    --node-border-sel: #e85d75;
+    --connection: rgba(255, 255, 255, 0.4);
+    --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', monospace;
+    --font-display: 'Caveat', cursive;
 }
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400&family=Caveat:wght@400;700&display=swap');
 
 * {
     margin: 0;
@@ -24,20 +30,44 @@
 }
 
 body {
-    background: var(--bg);
+    background: var(--bg-1);
     color: var(--ink);
-    font-family: var(--font-typewriter);
+    font-family: var(--font-main);
     overflow: hidden;
     width: 100vw;
     height: 100vh;
     cursor: crosshair;
 }
 
+/* gradient background */
 #app {
     width: 100%;
     height: 100%;
     display: flex;
     flex-direction: column;
+    background:
+        radial-gradient(ellipse at 20% 50%, #2d1b4e 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 20%, #0a2a3a 0%, transparent 50%),
+        radial-gradient(ellipse at 60% 80%, #1a0e30 0%, transparent 50%),
+        radial-gradient(ellipse at 10% 90%, #1e3a2a 0%, transparent 40%),
+        linear-gradient(135deg, #1a1025 0%, #0f2027 50%, #1e0a2e 100%);
+    position: relative;
+}
+
+/* noise overlay */
+#app::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.035;
+    pointer-events: none;
+    z-index: 50;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px 256px;
 }
 
 /* toolbar */
@@ -45,25 +75,28 @@ body {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 12px 24px;
-    border-bottom: 1px solid var(--ink-faint);
-    background: var(--bg);
+    padding: 14px 24px;
+    background: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
     z-index: 100;
     user-select: none;
+    position: relative;
 }
 
 .title {
-    font-family: var(--font-typewriter);
-    font-size: 18px;
-    font-weight: 400;
-    letter-spacing: 1px;
-    text-transform: lowercase;
+    font-family: var(--font-main);
+    font-size: 15px;
+    font-weight: 500;
+    letter-spacing: 0.5px;
     color: var(--ink);
+    opacity: 0.7;
 }
 
 .toolbar-actions {
     display: flex;
-    gap: 12px;
+    gap: 10px;
     align-items: center;
 }
 
@@ -71,28 +104,31 @@ body {
 .btn-rec {
     display: flex;
     align-items: center;
-    gap: 6px;
-    background: none;
-    border: 1.5px solid var(--ink);
-    border-radius: 2px;
-    padding: 6px 14px;
-    font-family: var(--font-typewriter);
-    font-size: 13px;
+    gap: 7px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    padding: 7px 16px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 400;
     color: var(--ink);
     cursor: pointer;
-    transition: all 0.15s;
+    transition: all 0.2s ease;
     text-transform: lowercase;
+    letter-spacing: 0.5px;
 }
 
 .btn-rec:hover {
-    background: var(--ink);
-    color: var(--bg);
+    background: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.2);
 }
 
 .btn-rec.recording {
     background: var(--accent);
     border-color: var(--accent);
     color: #fff;
+    box-shadow: 0 0 20px var(--accent-glow), 0 0 40px var(--accent-glow);
 }
 
 .btn-rec.recording .rec-dot {
@@ -101,8 +137,8 @@ body {
 }
 
 .rec-dot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: var(--accent);
     display: inline-block;
@@ -119,20 +155,24 @@ body {
 
 /* tool buttons */
 .btn-tool {
-    background: none;
-    border: 1px solid var(--ink-faint);
-    border-radius: 2px;
-    padding: 5px 12px;
-    font-family: var(--font-typewriter);
-    font-size: 12px;
-    color: var(--ink-light);
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    padding: 6px 14px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--ink-faint);
     cursor: pointer;
     text-transform: lowercase;
+    letter-spacing: 0.5px;
+    transition: all 0.2s ease;
 }
 
 .btn-tool:hover {
-    border-color: var(--ink);
-    color: var(--ink);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.15);
+    color: var(--ink-light);
 }
 
 /* canvas */
@@ -140,22 +180,28 @@ body {
     flex: 1;
     display: block;
     width: 100%;
+    position: relative;
+    z-index: 10;
 }
 
 /* status bar */
 #status-bar {
-    padding: 6px 24px;
-    border-top: 1px solid var(--ink-faint);
-    background: var(--bg);
+    padding: 8px 24px;
+    background: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
     z-index: 100;
     user-select: none;
+    position: relative;
 }
 
 #status-text {
-    font-family: var(--font-typewriter);
+    font-family: var(--font-mono);
     font-size: 11px;
     color: var(--ink-faint);
     text-transform: lowercase;
+    letter-spacing: 0.3px;
 }
 
 /* scrollbar */
@@ -164,9 +210,10 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-    background: var(--bg);
+    background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-    background: var(--ink-faint);
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
 }
